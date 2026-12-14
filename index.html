@@ -148,9 +148,20 @@
         .control-btn svg { width: 22px; height: 22px; fill: currentColor; }
         .play-main-btn svg { width: 28px; height: 28px; }
         .playlist-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(231,226,206,0.12); padding: 10px; border-radius: 16px; margin-top: 14px; width: 100%; max-width: 290px; margin-inline: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
-        .track { background: rgba(255,255,255,0.022); padding: 11px 14px; margin: 6px 0; border-radius: 12px; cursor: pointer; display: grid; grid-template-columns: 1.2fr 1fr; font-size: 9pt; font-family: 'Comfortaa', sans-serif; transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease; border: 1px solid transparent; }
+        .track { background: rgba(255,255,255,0.022); padding: 11px 14px; margin: 6px 0; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 9pt; font-family: 'Comfortaa', sans-serif; text-align: left; transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease; border: 1px solid transparent; }
+        .track span:first-child { display: block; font-size: 9.5pt; line-height: 1.3; font-weight: 600; color: #E7E2CE; }
+        .track span:last-child { display: block; font-size: 7.5pt; line-height: 1.3; color: rgba(231,226,206,0.55); }
         .track:hover { background: rgba(231, 226, 206, 0.09); border-color: rgba(231,226,206,0.22); }
         .track.active { background: #E7E2CE; color: #112250; font-weight: bold; box-shadow: 0 0 18px rgba(231,226,206,0.6); }
+        .track span:first-child { display: block; width: 100%; font-size: 10pt; line-height: 1.35; font-weight: 600; color: inherit; }
+        .track span:last-child { display: block; width: 100%; font-size: 8.5pt; line-height: 1.35; font-weight: 400; color: rgba(245,244,240,0.58); }
+        .track.active span:last-child { color: rgba(17,34,80,0.68); }
+        #current-title { display: block; font-size: 12pt !important; line-height: 1.3; font-weight: 600; }
+        #current-artist { display: block; margin-top: 4px; font-size: 8.5pt !important; line-height: 1.35; color: rgba(231,226,206,0.62) !important; }
+        .track.active span:first-child { color: #112250; }
+        .track.active span:last-child { color: rgba(17,34,80,0.65); }
+        #current-title { font-size: 12pt !important; line-height: 1.3; font-weight: 600; }
+        #current-artist { font-size: 8pt !important; line-height: 1.4; margin-top: 4px; color: rgba(231,226,206,0.55) !important; }
 
         .cosmic-star-container { display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 30px 0 18px 0; position: relative; }
         .star-glow-ring { position: absolute; width: 105px; height: 105px; border-radius: 50%; background: radial-gradient(circle, rgba(231,226,206,0.3) 0%, transparent 70%); animation: ringPulse 2.5s ease-in-out infinite; pointer-events: none; }
@@ -423,17 +434,21 @@
             const wishes = ["May your heart always be filled with joy and laughter", "I hope all your dreams turn into reality soon", "Wishing you strength, health, and endless happiness", "May our story remain sweet through every chapter", "You are doing great, and I'm always proud of you"];
             let wishIndex = 0;
             const audio = document.getElementById('bg-audio');
-
-            // --- AUDIO UNLOCKER UNTUK SAFARI IPHONE ---
-            function unlockAudio() {
-                if (audio) {
-                    audio.play().then(() => { audio.pause(); }).catch(() => {});
-                }
-                document.removeEventListener('touchstart', unlockAudio);
-                document.removeEventListener('click', unlockAudio);
+            if (audio) {
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.preload = 'none';
             }
-            document.addEventListener('touchstart', unlockAudio, { once: true });
-            document.addEventListener('click', unlockAudio, { once: true });
+
+            // Audio tidak di-unlock dengan memutar suara pada halaman PIN.
+            // Pemutaran baru diminta setelah animasi pembukaan kado selesai.
+            function stopAudioAndReset() {
+                if (!audio) return;
+                try { audio.pause(); } catch (error) {}
+                try { audio.currentTime = 0; } catch (error) {}
+                isPlaying = false;
+                updatePlayState();
+            }
 
             /* ================= INITIALIZATION & NAMES ================= */
             function applyDynamicNames() {
@@ -463,50 +478,53 @@
             function preloadAssets() {
                 const percentText = document.getElementById('loading-percent');
                 const fillBar = document.getElementById('loading-bar-fill');
-                
                 let loaded = 0;
                 let isCompleted = false;
 
                 const finishLoading = () => {
                     if (isCompleted) return;
                     isCompleted = true;
-                    document.getElementById('screen-loading').classList.add('hidden');
-                    document.getElementById('screen-pin').classList.remove('hidden');
+                    const loadingScreen = document.getElementById('screen-loading');
+                    const pinScreen = document.getElementById('screen-pin');
+                    if (loadingScreen) loadingScreen.classList.add('hidden');
+                    if (pinScreen) pinScreen.classList.remove('hidden');
                 };
 
                 const update = () => {
                     if (isCompleted) return;
                     loaded++;
-                    const p = Math.min(Math.floor((loaded / assets.length) * 100), 100);
-                    if (percentText) percentText.innerText = p + '%';
-                    if (fillBar) fillBar.style.width = p + '%';
-                    if (loaded >= assets.length) {
-                        setTimeout(finishLoading, 400);
-                    }
+                    const percent = Math.min(Math.floor((loaded / assets.length) * 100), 100);
+                    if (percentText) percentText.innerText = percent + '%';
+                    if (fillBar) fillBar.style.width = percent + '%';
+                    if (loaded >= assets.length) window.setTimeout(finishLoading, 250);
                 };
 
-                // SAFETY NET: Paksa masuk setelah maksimal 3.5 detik agar tidak pernah stuck di HP/in-app browser manapun
-                const globalTimeout = setTimeout(() => {
-                    if (!isCompleted) {
-                        finishLoading();
-                    }
-                }, 3500);
+                // Jika event aset gagal atau diblokir, loading tetap berakhir dan PIN ditampilkan.
+                window.setTimeout(finishLoading, 3500);
 
                 assets.forEach(src => {
-                    if (src.endsWith('.mp3')) {
-                        let isDone = false;
-                        const handleAudioDone = () => { if (!isDone) { isDone = true; update(); } };
-                        const a = new Audio();
-                        a.preload = 'metadata';
-                        a.onloadedmetadata = handleAudioDone;
-                        a.onerror = handleAudioDone;
-                        setTimeout(handleAudioDone, 600);
-                        a.src = src;
-                    } else {
-                        const img = new Image();
-                        img.onload = update;
-                        img.onerror = update; // Jika gambar gagal/diblokir, tetap dihitung agar tidak macet
-                        img.src = src;
+                    try {
+                        if (/\\.mp3(?:$|\\?)/i.test(src)) {
+                            let completed = false;
+                            const done = () => {
+                                if (completed) return;
+                                completed = true;
+                                update();
+                            };
+                            const preloadAudio = document.createElement('audio');
+                            preloadAudio.preload = 'metadata';
+                            preloadAudio.onloadedmetadata = done;
+                            preloadAudio.onerror = done;
+                            window.setTimeout(done, 600);
+                            preloadAudio.src = src;
+                        } else {
+                            const img = new Image();
+                            img.onload = update;
+                            img.onerror = update;
+                            img.src = src;
+                        }
+                    } catch (error) {
+                        update();
                     }
                 });
             }
@@ -519,6 +537,7 @@
                     if (enteredPin.length > 0) { enteredPin = enteredPin.slice(0, -1); dots[enteredPin.length].classList.remove('active'); }
                 } else if (key === '✓') {
                     if (enteredPin === CORRECT_PIN) {
+                        stopAudioAndReset();
                         document.getElementById('screen-pin').classList.add('hidden');
                         document.getElementById('screen-gift').classList.remove('hidden');
                         initGiftDrag();
@@ -560,6 +579,11 @@
                     setTimeout(() => burstConfetti(), 150);
                     setTimeout(() => {
                         document.getElementById('screen-gift').classList.add('hidden');
+                        // Satu state utama di atas state dasar PIN; tidak menumpuk saat masuk ulang.
+                        if (!mainNavigationAdded) {
+                            history.pushState({ astroluv: true, screen: 'main', modal: null }, '');
+                            mainNavigationAdded = true;
+                        }
                         document.getElementById('screen-main').classList.remove('hidden');
                         document.getElementById('app-wrapper').classList.add('allow-scroll');
                         initScrollAnimation();
@@ -577,7 +601,16 @@
 
             /* ================= SCROLL & UNIVERSE ANIMATIONS ================= */
             function initScrollAnimation() {
-                const observer = new IntersectionObserver((entries) => {
+                const observedElements = document.querySelectorAll('#openingSection, .content-body section:not(.closing-section-box)');
+
+                // Fallback untuk browser/WebView tanpa IntersectionObserver.
+                if (typeof window.IntersectionObserver !== 'function') {
+                    observedElements.forEach(el => el.classList.add('reveal-active'));
+                    spawnPlanets();
+                    return;
+                }
+
+                const observer = new window.IntersectionObserver((entries) => {
                     entries.forEach(entry => {
                         if (entry.isIntersecting) {
                             entry.target.classList.add('reveal-active');
@@ -587,7 +620,7 @@
                         }
                     });
                 }, { threshold: 0.10 });
-                document.querySelectorAll('#openingSection, .content-body section:not(.closing-section-box)').forEach(el => observer.observe(el));
+                observedElements.forEach(el => observer.observe(el));
             }
 
             function spawnPlanets() {
@@ -618,6 +651,31 @@
 
             function seekAudio(val) { if (audio.duration) audio.currentTime = (val / 100) * audio.duration; }
 
+            function safePlayAudio(onSuccess, onFailure) {
+                try {
+                    const result = audio.play();
+                    if (result && typeof result.then === 'function') {
+                        result.then(() => {
+                            isPlaying = true;
+                            updatePlayState();
+                            if (onSuccess) onSuccess();
+                        }).catch(() => {
+                            isPlaying = false;
+                            updatePlayState();
+                            if (onFailure) onFailure();
+                        });
+                    } else {
+                        isPlaying = true;
+                        updatePlayState();
+                        if (onSuccess) onSuccess();
+                    }
+                } catch (error) {
+                    isPlaying = false;
+                    updatePlayState();
+                    if (onFailure) onFailure();
+                }
+            }
+
             function selectTrack(title, artist, trackId, coverImg, audioSrc) {
                 document.querySelectorAll('.track').forEach(t => t.classList.remove('active'));
                 const el = document.getElementById(trackId); if (el) el.classList.add('active');
@@ -631,13 +689,18 @@
                 if (placeholderSvg) placeholderSvg.style.display = 'none';
 
                 audio.src = audioSrc;
-                audio.play().then(() => { isPlaying = true; updatePlayState(); }).catch(() => { isPlaying = false; updatePlayState(); });
+                safePlayAudio();
             }
 
             function togglePlayMain() {
                 if (currentTrackIndex === -1) { selectTrack(tracks[0].title, tracks[0].artist, tracks[0].id, tracks[0].cover, tracks[0].src); return; }
-                if (isPlaying) { audio.pause(); isPlaying = false; } else { audio.play(); isPlaying = true; }
-                updatePlayState();
+                if (isPlaying) {
+                    audio.pause();
+                    isPlaying = false;
+                    updatePlayState();
+                } else {
+                    safePlayAudio();
+                }
             }
 
             function updatePlayState() {
@@ -672,81 +735,261 @@
             }
 
             /* ================= MODALS, PREVIEW & HISTORY (BACK BUTTON) ================= */
+            // State dasar aplikasi selalu mewakili halaman PIN.
+            let mainNavigationAdded = false;
+            let handlingPopState = false;
+            history.replaceState({ astroluv: true, screen: 'pin', modal: null }, '');
+
             function showAlert(text) {
                 document.getElementById('modal-text').innerText = text;
                 document.getElementById('custom-alert').classList.add('active');
-                history.pushState({ modal: 'alert' }, '');
+                if (!(history.state && history.state.astroluv && history.state.modal === 'alert')) {
+                    history.pushState({ astroluv: true, screen: (history.state && history.state.screen) || 'pin', modal: 'alert' }, '');
+                }
             }
-            function closeModal() { document.getElementById('custom-alert').classList.remove('active'); }
+
+            function closeModal(fromPopState = false) {
+                const alertBox = document.getElementById('custom-alert');
+                if (!alertBox.classList.contains('active')) return;
+                if (!fromPopState && history.state && history.state.astroluv && history.state.modal === 'alert') {
+                    history.back();
+                    return;
+                }
+                alertBox.classList.remove('active');
+            }
 
             function openPhotoPreview(src, cap) {
                 document.getElementById('popup-img').src = src;
                 document.getElementById('popup-caption').innerText = cap;
                 document.getElementById('gallery-preview').classList.add('active');
-                history.pushState({ modal: 'preview' }, '');
-            }
-            function closePhotoPreview() { document.getElementById('gallery-preview').classList.remove('active'); }
-
-            function toggleClosingBox(show) {
-                const box = document.getElementById('closing-box');
-                if (show) { 
-                    box.classList.add('active'); 
-                    burstConfetti(); 
-                    history.pushState({ modal: 'closing' }, '');
-                } else { 
-                    box.classList.remove('active'); 
+                if (!(history.state && history.state.astroluv && history.state.modal === 'preview')) {
+                    history.pushState({ astroluv: true, screen: 'main', modal: 'preview' }, '');
                 }
             }
 
-            window.addEventListener('popstate', () => {
-                if (document.getElementById('custom-alert').classList.contains('active')) closeModal();
-                else if (document.getElementById('gallery-preview').classList.contains('active')) closePhotoPreview();
-                else if (document.getElementById('closing-box').classList.contains('active')) toggleClosingBox(false);
+            function closePhotoPreview(fromPopState = false) {
+                const preview = document.getElementById('gallery-preview');
+                if (!preview.classList.contains('active')) return;
+                if (!fromPopState && history.state && history.state.astroluv && history.state.modal === 'preview') {
+                    history.back();
+                    return;
+                }
+                preview.classList.remove('active');
+            }
+
+            function toggleClosingBox(show, fromPopState = false) {
+                const box = document.getElementById('closing-box');
+                if (show) {
+                    if (box.classList.contains('active')) return;
+                    box.classList.add('active');
+                    burstConfetti();
+                    if (!(history.state && history.state.astroluv && history.state.modal === 'closing')) {
+                        history.pushState({ astroluv: true, screen: 'main', modal: 'closing' }, '');
+                    }
+                } else {
+                    if (!box.classList.contains('active')) return;
+                    if (!fromPopState && history.state && history.state.astroluv && history.state.modal === 'closing') {
+                        history.back();
+                        return;
+                    }
+                    box.classList.remove('active');
+                }
+            }
+
+            function returnToPinScreen() {
+                stopAudioAndReset();
+                // Kembali ke titik awal tanpa memuat ulang dokumen.
+                document.getElementById('custom-alert').classList.remove('active');
+                document.getElementById('gallery-preview').classList.remove('active');
+                document.getElementById('closing-box').classList.remove('active');
+                document.getElementById('screen-main').classList.add('hidden');
+                document.getElementById('screen-gift').classList.add('hidden');
+                document.getElementById('screen-pin').classList.remove('hidden');
+                const wrapper = document.getElementById('app-wrapper');
+                wrapper.classList.remove('allow-scroll');
+                wrapper.scrollTop = 0;
+
+                // Siapkan kembali kado agar alur PIN -> kado -> halaman utama dapat diulang.
+                const lid = document.getElementById('giftLid');
+                if (lid) {
+                    lid.style.transition = '';
+                    lid.style.transform = '';
+                    lid.style.opacity = '1';
+                }
+                mainNavigationAdded = false;
+            }
+
+            window.addEventListener('popstate', (event) => {
+                handlingPopState = true;
+                const state = event.state;
+
+                // Tutup overlay yang sedang berada di atas state tujuan.
+                if (document.getElementById('custom-alert').classList.contains('active')) {
+                    closeModal(true);
+                }
+                if (document.getElementById('gallery-preview').classList.contains('active')) {
+                    closePhotoPreview(true);
+                }
+                if (document.getElementById('closing-box').classList.contains('active')) {
+                    toggleClosingBox(false, true);
+                }
+
+                // Back dari halaman utama kembali ke halaman PIN, bukan keluar dari website.
+                if (state && state.astroluv && state.screen === 'pin') {
+                    returnToPinScreen();
+                }
+                handlingPopState = false;
             });
 
-            /* ================= CONFETTI ANIMATION ENGINE ================= */
+            /* ================= CONFETTI ANIMATION ENGINE (LOW-RESOURCE) ================= */
             const canvas = document.getElementById("confetti-canvas");
-            const ctx = canvas.getContext("2d");
-            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-            window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
-            let confP = [], animId;
+            let ctx = null;
+            try {
+                ctx = canvas && canvas.getContext ? canvas.getContext("2d", { alpha: true, desynchronized: true }) : null;
+                if (!ctx && canvas && canvas.getContext) ctx = canvas.getContext("2d");
+            } catch (error) {
+                try { ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null; } catch (ignored) { ctx = null; }
+            }
+
+            const requestFrame = window.requestAnimationFrame
+                ? window.requestAnimationFrame.bind(window)
+                : function (callback) { return window.setTimeout(function () { callback(Date.now()); }, 16); };
+            let canvasWidth = 0, canvasHeight = 0, canvasDpr = 1;
+            let confP = [];
+            let animId = 0;
+
+            // Batasi resolusi canvas agar beban GPU/RAM tetap rendah pada layar berdensitas tinggi.
+            function resizeConfettiCanvas() {
+                canvasWidth = window.innerWidth;
+                canvasHeight = window.innerHeight;
+                canvasDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+                if (!canvas || !ctx) return;
+                canvas.width = Math.max(1, Math.round(canvasWidth * canvasDpr));
+                canvas.height = Math.max(1, Math.round(canvasHeight * canvasDpr));
+                canvas.style.width = canvasWidth + 'px';
+                canvas.style.height = canvasHeight + 'px';
+                if (ctx.setTransform) ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+                else if (ctx.scale) ctx.scale(canvasDpr, canvasDpr);
+            }
+
+            if (ctx) resizeConfettiCanvas();
+            window.addEventListener('resize', resizeConfettiCanvas, { passive: true });
 
             class Confetti {
                 constructor() {
-                    this.x = window.innerWidth / 2; this.y = window.innerHeight / 2;
-                    this.size = Math.random() * 8 + 4;
-                    const angle = Math.random() * Math.PI * 2, speed = Math.random() * 10 + 4;
-                    this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed - Math.random() * 4;
-                    this.gravity = 0.25; this.rotation = Math.random() * 360; this.rotationSpeed = Math.random() * 10 - 5;
-                    this.color = `hsla(${[15, 45, 210, 340, 50][Math.floor(Math.random() * 5)]}, 85%, 65%, ${Math.random() * 0.3 + 0.7})`;
+                    this.x = canvasWidth * 0.5;
+                    this.y = canvasHeight * 0.5;
+                    this.size = Math.random() * 6 + 3;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 7 + 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - Math.random() * 3;
+                    this.gravity = 0.19;
+                    this.rotation = Math.random() * Math.PI;
+                    this.rotationSpeed = (Math.random() - 0.5) * 0.18;
+                    this.color = `hsla(${[15, 45, 210, 340, 50][Math.floor(Math.random() * 5)]}, 85%, 65%, ${Math.random() * 0.25 + 0.7})`;
+                    this.life = 0;
+                    this.maxLife = 95 + Math.random() * 35;
                 }
-                update() { this.x += this.vx; this.y += this.vy; this.vy += this.gravity; this.vx *= 0.98; this.rotation += this.rotationSpeed; }
+
+                update(step) {
+                    this.x += this.vx * step;
+                    this.y += this.vy * step;
+                    this.vy += this.gravity * step;
+                    this.vx *= Math.pow(0.985, step);
+                    this.rotation += this.rotationSpeed * step;
+                    this.life += step;
+                }
+
                 draw() {
-                    ctx.save(); ctx.translate(this.x, this.y); ctx.rotate((this.rotation * Math.PI) / 180);
-                    ctx.fillStyle = this.color; ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size); ctx.restore();
+                    if (ctx.setTransform) ctx.setTransform(canvasDpr, 0, 0, canvasDpr, this.x * canvasDpr, this.y * canvasDpr);
+                    else {
+                        ctx.save();
+                        ctx.translate(this.x, this.y);
+                    }
+                    ctx.rotate(this.rotation);
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                    if (!ctx.setTransform && ctx.restore) ctx.restore();
+                }
+
+                isFinished() {
+                    return this.life >= this.maxLife || this.y > canvasHeight + 20 ||
+                           this.x < -20 || this.x > canvasWidth + 20;
                 }
             }
 
             function burstConfetti() {
-                for (let i = 0; i < 80; i++) confP.push(new Confetti());
-                animateConfetti();
+                // Tanpa Canvas 2D, efek dekoratif dilewati tanpa menghentikan fungsi website.
+                if (!ctx || !canvas) return;
+
+                // Batasi total partikel; ledakan baru tidak membuat antrean animasi bertumpuk.
+                const particleLimit = 56;
+                const available = Math.max(0, particleLimit - confP.length);
+                const count = Math.min(available, 56);
+                for (let i = 0; i < count; i++) confP.push(new Confetti());
+
+                if (confP.length && !animId) {
+                    lastConfettiFrame = 0;
+                    animId = requestFrame(animateConfetti);
+                }
             }
 
-            function animateConfetti() {
-                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-                confP.forEach((p, index) => {
-                    p.update(); p.draw();
-                    if (p.y > window.innerHeight || p.x < 0 || p.x > window.innerWidth) confP.splice(index, 1);
-                });
-                if (confP.length > 0) animId = requestAnimationFrame(animateConfetti);
-                else { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); cancelAnimationFrame(animId); }
+            let lastConfettiFrame = 0;
+            function animateConfetti(timestamp) {
+                animId = 0;
+                if (!confP.length) {
+                    if (ctx.setTransform) ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    return;
+                }
+
+                // Normalisasi gerak terhadap frame 60fps, dengan delta maksimum untuk mencegah lonjakan.
+                const delta = lastConfettiFrame ? Math.min((timestamp - lastConfettiFrame) / 16.67, 2) : 1;
+                lastConfettiFrame = timestamp;
+
+                if (ctx.setTransform) ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Hapus dari belakang agar tidak terjadi pergeseran indeks/partikel yang terlewat.
+                for (let i = confP.length - 1; i >= 0; i--) {
+                    const particle = confP[i];
+                    particle.update(delta);
+                    if (particle.isFinished()) {
+                        confP[i] = confP[confP.length - 1];
+                        confP.pop();
+                    } else {
+                        particle.draw();
+                    }
+                }
+
+                if (confP.length) {
+                    animId = requestFrame(animateConfetti);
+                } else {
+                    lastConfettiFrame = 0;
+                    if (ctx.setTransform) ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
             }
 
-            window.addEventListener('DOMContentLoaded', () => {
-                applyDynamicNames();
-                initFallingStars();
-                preloadAssets();
-            });
+            function initializeWebsite() {
+                try { applyDynamicNames(); } catch (error) {}
+                try { initFallingStars(); } catch (error) {}
+                try {
+                    preloadAssets();
+                } catch (error) {
+                    const loadingScreen = document.getElementById('screen-loading');
+                    const pinScreen = document.getElementById('screen-pin');
+                    if (loadingScreen) loadingScreen.classList.add('hidden');
+                    if (pinScreen) pinScreen.classList.remove('hidden');
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeWebsite, { once: true });
+            } else {
+                initializeWebsite();
+            }
 
             return { pressKey, closeModal, openPhotoPreview, closePhotoPreview, toggleClosingBox, revealPlanet, seekAudio, selectTrack, togglePlayMain, nextTrack, prevTrack, triggerCosmicWish };
         })();
