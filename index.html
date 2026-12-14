@@ -12,6 +12,12 @@
     <meta name="twitter:title" content="Astroluv | Deandra's Day">
     <meta name="twitter:description" content="written in the stars, built for the main character.">
 
+    <script>
+        if (/\bwv\b|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(navigator.userAgent || '')) {
+            document.documentElement.classList.add('in-app-webview');
+        }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Comfortaa:wght@400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -19,33 +25,34 @@
     <style>
         /* ================= 1. RESET & BASE ================= */
         * { box-sizing: border-box; margin: 0; padding: 0; overflow-wrap: break-word; word-wrap: break-word; -webkit-tap-highlight-color: transparent; outline: none !important; }
-        html, body { background-color: #0c183a; color: #F5F4F0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; font-family: 'Cormorant Garamond', serif; -webkit-font-smoothing: antialiased; }
+        html, body { background-color: #0c183a; color: #F5F4F0; width: 100%; height: 100%; min-height: 100vh; height: 100vh; height: 100svh; height: 100dvh; overflow: hidden; font-family: 'Cormorant Garamond', serif; -webkit-font-smoothing: antialiased; }
         .hidden { display: none !important; }
 
         /* ================= 2. APP LAYOUT & SCREENS ================= */
-        #app-wrapper { position: relative; width: 100%; height: 100vh; height: 100dvh; background: radial-gradient(circle at 50% 20%, #162a5f 0%, #0c183a 100%); overflow: hidden; -webkit-overflow-scrolling: touch; }
+        #app-wrapper { position: relative; width: 100%; height: 100%; min-height: 100vh; height: 100vh; height: 100svh; height: 100dvh; background-color: #0c183a; background-image: radial-gradient(circle at 50% 20%, #162a5f 0%, #0c183a 100%); overflow: hidden; -webkit-overflow-scrolling: touch; }
         #app-wrapper.allow-scroll { overflow-y: auto; }
-        .screen { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; z-index: 20; overflow: hidden; background: radial-gradient(circle at center, #162a5f 0%, #0c183a 100%); }
-        .main-content { width: 100%; min-height: 100vh; position: relative; z-index: 10; background: radial-gradient(circle at 50% 20%, #162a5f 0%, #0c183a 100%); }
+        .screen { position: fixed; inset: 0; width: 100%; height: 100%; min-height: 100vh; height: 100vh; height: 100svh; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; z-index: 20; overflow: hidden; background-color: #0c183a; background-image: radial-gradient(circle at center, #162a5f 0%, #0c183a 100%); }
+        .main-content { width: 100%; min-height: 100vh; min-height: 100svh; min-height: 100dvh; position: relative; z-index: 10; background-color: #0c183a; background-image: radial-gradient(circle at 50% 20%, #162a5f 0%, #0c183a 100%); }
 
         /* ================= 3. LOADING & FALLING STARS ================= */
-        .falling-star { position: fixed; top: -50px; pointer-events: none; z-index: 1; user-select: none; animation: fallAnimation linear forwards; will-change: transform, opacity; transform: translateZ(0); }
+        .falling-star { position: fixed; top: -50px; pointer-events: none; z-index: 1; user-select: none; animation: fallAnimation linear forwards; }
         @keyframes fallAnimation {
-            0% { transform: translateY(0) rotate(0deg) translateZ(0); opacity: 0; }
+            0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
             15%, 85% { opacity: 0.4; }
-            100% { transform: translateY(105vh) rotate(360deg) translateZ(0); opacity: 0; }
+            100% { transform: translate3d(0, 105vh, 0) rotate(360deg); opacity: 0; }
         }
-        .cosmic-spinner { width: 55px; height: 55px; border: 2px solid rgba(231, 226, 206, 0.15); border-top-color: #E7E2CE; border-radius: 50%; animation: spinCosmic 0.8s linear infinite; box-shadow: 0 0 25px rgba(231, 226, 206, 0.3); margin-bottom: 12px; will-change: transform; transform: translateZ(0); }
-        @keyframes spinCosmic { 100% { transform: rotate(360deg) translateZ(0); } }
+        .cosmic-spinner { width: 55px; height: 55px; border: 2px solid rgba(231, 226, 206, 0.15); border-top-color: #E7E2CE; border-radius: 50%; animation: spinCosmic 0.8s linear infinite; box-shadow: 0 0 25px rgba(231, 226, 206, 0.3); margin-bottom: 12px; }
+        @keyframes spinCosmic { 100% { transform: rotate(360deg); } }
         .loading-text { margin-top: 16px; font-size: 9.5pt; color: rgba(231, 226, 206, 0.65); letter-spacing: 1.5px; font-family: 'Comfortaa', sans-serif; }
         .loading-percent { margin-top: 6px; font-family: 'Cinzel', serif; font-size: 13pt; color: #E7E2CE; letter-spacing: 2px; font-weight: 600; text-shadow: 0 0 12px rgba(231, 226, 206, 0.5); }
         .loading-bar-track { width: 160px; height: 3px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; margin-top: 14px; overflow: hidden; }
-        .loading-bar-fill { width: 0%; height: 100%; background: #E7E2CE; border-radius: 2px; box-shadow: 0 0 10px #E7E2CE; transition: width 0.15s ease; will-change: width; }
+        .loading-bar-fill { width: 0%; height: 100%; background: #E7E2CE; border-radius: 2px; box-shadow: 0 0 10px #E7E2CE; transition: width 0.15s ease; }
 
         /* ================= 4. PIN SCREEN & KEYPAD ================= */
-        #screen-pin { background: radial-gradient(circle at center, #182e68 0%, #0c183a 100%); }
-        .pin-container { background: rgba(255, 255, 255, 0.05); padding: 35px 18px 18px; border-radius: 35px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(231, 226, 206, 0.2); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 0 25px rgba(231, 226, 206, 0.04); max-width: 320px; width: 90%; display: flex; flex-direction: column; align-items: center; position: relative; margin-top: 30px; }
-        .cassette-wrapper { width: 62px; height: 62px; position: absolute; top: -31px; left: 50%; transform: translateX(-50%) translateZ(0); z-index: 20; }
+        #screen-pin { background-color: #0c183a; background-image: radial-gradient(circle at center, #182e68 0%, #0c183a 100%); }
+        .pin-container { background: rgba(24, 44, 96, 0.72); padding: 35px 18px 18px; border-radius: 35px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(231, 226, 206, 0.2); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 0 25px rgba(231, 226, 206, 0.04); max-width: 320px; width: 90%; display: flex; flex-direction: column; align-items: center; position: relative; margin-top: 30px; }
+        html.in-app-webview .pin-container { background: rgba(22, 41, 90, 0.92); backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .cassette-wrapper { width: 62px; height: 62px; position: absolute; top: -31px; left: 50%; transform: translateX(-50%); z-index: 20; }
         .cassette-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 15px rgba(231, 226, 206, 0.4)); }
         .pin-container h2 { font-family: 'Cinzel', serif; color: #E7E2CE; font-weight: 400; font-size: 13pt; letter-spacing: 1.2px; white-space: nowrap; margin-bottom: 4px; text-transform: uppercase; text-shadow: 0 0 10px rgba(231, 226, 206, 0.4); }
         .sub-title { font-family: 'Comfortaa', sans-serif; font-size: 8pt; color: rgba(245, 244, 240, 0.45); margin-bottom: 15px; }
@@ -53,24 +60,24 @@
         .dot { width: 9px; height: 9px; border: 1.5px solid rgba(245, 244, 240, 0.35); border-radius: 50%; transition: all 0.2s ease; }
         .dot.active { background: #E7E2CE; border-color: #E7E2CE; box-shadow: 0 0 15px rgba(231, 226, 206, 0.9); }
         .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 220px; }
-        .key { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(231, 226, 206, 0.12); color: rgba(245, 244, 240, 0.8); font-family: 'Cinzel', serif; font-size: 10.5pt; border-radius: 50%; cursor: pointer; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; transition: transform 0.15s ease, background 0.15s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); will-change: transform; }
-        .key:active { background: rgba(231, 226, 206, 0.3); color: #F5F4F0; box-shadow: 0 0 15px rgba(231, 226, 206, 0.6); transform: scale(0.92) translateZ(0); }
+        .key { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(231, 226, 206, 0.12); color: rgba(245, 244, 240, 0.8); font-family: 'Cinzel', serif; font-size: 10.5pt; border-radius: 50%; cursor: pointer; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; transition: transform 0.15s ease, background 0.15s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+        .key:active { background: rgba(231, 226, 206, 0.3); color: #F5F4F0; box-shadow: 0 0 15px rgba(231, 226, 206, 0.6); transform: scale(0.92); }
         .key svg { width: 16px; height: 16px; fill: currentColor; display: block; }
         .bottom-hint { font-family: 'Comfortaa', sans-serif; font-size: 7.5pt; color: rgba(245, 244, 240, 0.35); margin-top: 15px; }
 
         /* ================= 5. GIFT BOX SCREEN ================= */
         .gift-container { position: relative; width: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 15px; }
         .gift-box-lid, .gift-box-body { height: auto; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-        .gift-box-lid { width: 236px; z-index: 25; cursor: grab; touch-action: none; margin-bottom: -230px; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65)) brightness(0.92); transition: filter 0.3s; will-change: transform; }
+        .gift-box-lid { width: 236px; z-index: 25; cursor: grab; touch-action: none; margin-bottom: -230px; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65)) brightness(0.92); transition: filter 0.3s; }
         .gift-box-lid:hover { filter: drop-shadow(0 0 18px rgba(231, 226, 206, 0.5)) brightness(1.05); }
         .gift-box-body { width: 220px; z-index: 15; pointer-events: none; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.75)) brightness(0.92); }
         #hint-text { color: rgba(231, 226, 206, 0.75); font-style: italic; font-size: 10pt; font-family: 'Comfortaa', sans-serif; margin-top: 12px; text-shadow: 0 0 10px rgba(231, 226, 206, 0.35); }
 
         /* ================= 6. OPENING & SECTION SCAFFOLDING ================= */
         .opening-section { padding: 30px 20px 35px; display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
-        .opening-card-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 90%; max-width: 340px; padding: 38px 22px; border: 1px solid rgba(231, 226, 206, 0.22); border-radius: 25px; background: rgba(255, 255, 255, 0.03); box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(231, 226, 206, 0.04); opacity: 0; transform: scale(0.96) translateZ(0); transition: opacity 1s ease, transform 1s ease, box-shadow 0.4s ease; }
+        .opening-card-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 90%; max-width: 340px; padding: 38px 22px; border: 1px solid rgba(231, 226, 206, 0.22); border-radius: 25px; background: rgba(255, 255, 255, 0.03); box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(231, 226, 206, 0.04); opacity: 0; transform: scale(0.96); transition: opacity 1s ease, transform 1s ease, box-shadow 0.4s ease; }
         .opening-card-wrapper:hover { box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(231, 226, 206, 0.08); border-color: rgba(231, 226, 206, 0.4); }
-        .opening-section.reveal-active .opening-card-wrapper { opacity: 1; transform: scale(1) translateZ(0); }
+        .opening-section.reveal-active .opening-card-wrapper { opacity: 1; transform: scale(1); }
         .top-tag { font-family: 'Cormorant Garamond', serif; color: #E7E2CE; font-style: italic; font-size: 12pt; letter-spacing: 1.5px; text-shadow: 0 0 10px rgba(231, 226, 206, 0.5); }
         .opening-title h1 { font-family: 'Cinzel', serif; color: #E7E2CE; text-transform: uppercase; font-weight: 500; line-height: 1.1; letter-spacing: 4px; text-shadow: 0 0 18px rgba(231, 226, 206, 0.35); }
         .opening-title h1.txt-happy { font-size: 24pt; }
@@ -81,14 +88,14 @@
         .scroll-text { font-family: 'Comfortaa', sans-serif; font-size: 8pt; color: rgba(231, 226, 206, 0.65); letter-spacing: 4px; text-transform: uppercase; }
         .scroll-arrows span { display: block; width: 8px; height: 8px; border-bottom: 2px solid rgba(231, 226, 206, 0.85); border-right: 2px solid rgba(231, 226, 206, 0.85); transform: rotate(45deg); margin: -2px 0; animation: arrowScroll 2s infinite; filter: drop-shadow(0 0 6px rgba(231, 226, 206, 0.6)); }
         @keyframes arrowScroll {
-            0% { opacity: 0; transform: rotate(45deg) translate(-5px, -5px) translateZ(0); }
+            0% { opacity: 0; transform: rotate(45deg) translate(-5px, -5px); }
             50% { opacity: 1; }
-            100% { opacity: 0; transform: rotate(45deg) translate(5px, 5px) translateZ(0); }
+            100% { opacity: 0; transform: rotate(45deg) translate(5px, 5px); }
         }
 
         .content-body { padding: 10px 20px 140px; width: 100%; max-width: 480px; margin: 0 auto; }
-        section { margin-bottom: 45px; border-bottom: 1px solid rgba(231, 226, 206, 0.12); padding-bottom: 50px; opacity: 0; transform: translateY(25px) translateZ(0); transition: opacity 0.8s ease, transform 0.8s ease; width: 100%; }
-        section.reveal-active { opacity: 1; transform: translateY(0) translateZ(0); }
+        section { margin-bottom: 45px; border-bottom: 1px solid rgba(231, 226, 206, 0.12); padding-bottom: 50px; opacity: 0; transform: translateY(25px); transition: opacity 0.8s ease, transform 0.8s ease; width: 100%; }
+        section.reveal-active { opacity: 1; transform: translateY(0); }
         section.closing-section-box { opacity: 1 !important; transform: none !important; padding-bottom: 40px !important; border: none; margin-bottom: 0; text-align: center; }
         h3 { font-family: 'Cinzel', serif; color: #E7E2CE; margin-bottom: 14px; font-weight: 500; font-size: 12pt; text-transform: uppercase; letter-spacing: 2px; text-align: center; text-shadow: 0 0 14px rgba(231, 226, 206, 0.4); }
 
@@ -133,9 +140,9 @@
         .planet-msg.active { opacity: 1; visibility: visible; }
 
         /* ================= 8. LETTER & GALLERY ================= */
-        .glass-paper { background: linear-gradient(135deg, rgba(25, 45, 98, 0.72), rgba(14, 28, 66, 0.82)); padding: 32px 24px; border-radius: 24px; border: 1px solid rgba(231, 226, 206, 0.3); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 10px 20px rgba(0, 0, 0, 0.2), inset 0 0 40px rgba(231, 226, 206, 0.05); text-align: left; line-height: 1.8; font-size: 11.2pt; position: relative; transition: transform 0.35s ease, box-shadow 0.35s ease; }
+        .glass-paper { background: linear-gradient(135deg, rgba(25, 45, 98, 0.85), rgba(14, 28, 66, 0.92)); padding: 32px 24px; border-radius: 24px; border: 1px solid rgba(231, 226, 206, 0.3); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 10px 20px rgba(0, 0, 0, 0.2), inset 0 0 40px rgba(231, 226, 206, 0.05); text-align: left; line-height: 1.8; font-size: 11.2pt; position: relative; transition: transform 0.35s ease, box-shadow 0.35s ease; }
         .glass-paper::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, rgba(231, 226, 206, 0.9), transparent); }
-        .glass-paper:hover { box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 12px 25px rgba(0, 0, 0, 0.25), inset 0 0 50px rgba(231, 226, 206, 0.1); border-color: rgba(231, 226, 206, 0.5); transform: translateY(-3px) translateZ(0); }
+        .glass-paper:hover { box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 12px 25px rgba(0, 0, 0, 0.25), inset 0 0 50px rgba(231, 226, 206, 0.1); border-color: rgba(231, 226, 206, 0.5); transform: translateY(-3px); }
         .letter-greeting { margin-bottom: 15px; font-size: 12pt; font-family: 'Cinzel', serif; color: #E7E2CE; text-shadow: 0 0 6px rgba(231, 226, 206, 0.4); }
         .letter-body { margin-bottom: 14px; color: rgba(245, 244, 240, 0.92); }
         .letter-quote { margin-bottom: 14px; font-style: italic; color: #E7E2CE; text-shadow: 0 0 6px rgba(231, 226, 206, 0.35); }
@@ -144,14 +151,14 @@
 
         .galaxy-gallery { display: flex; flex-direction: column; align-items: center; gap: 24px; margin: 20px auto; width: 100%; max-width: 320px; }
         .polaroid-frame { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(231, 226, 206, 0.2); padding: 12px 12px 18px; border-radius: 10px; width: 85%; max-width: 250px; cursor: pointer; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45); transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
-        .polaroid-frame:hover { transform: translateY(-5px) scale(1.02) translateZ(0); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 18px rgba(231, 226, 206, 0.25); border-color: rgba(231, 226, 206, 0.45); }
+        .polaroid-frame:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 18px rgba(231, 226, 206, 0.25); border-color: rgba(231, 226, 206, 0.45); }
         .polaroid-img-holder { width: 100%; aspect-ratio: 1 / 1; background: rgba(0, 0, 0, 0.35); border-radius: 6px; overflow: hidden; }
         .polaroid-img-holder img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
-        .polaroid-frame:hover .polaroid-img-holder img { transform: scale(1.06) translateZ(0); }
+        .polaroid-frame:hover .polaroid-img-holder img { transform: scale(1.06); }
         .polaroid-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 11pt; color: #E7E2CE; margin-top: 12px; text-align: center; text-shadow: 0 0 6px rgba(231, 226, 206, 0.35); }
 
         /* ================= 9. MUSIC PLAYER, WISHES & CLOSING ================= */
-        .ios-player-container { background: linear-gradient(135deg, rgba(24, 44, 96, 0.72), rgba(14, 28, 66, 0.82)); border: 1px solid rgba(231, 226, 206, 0.22); border-radius: 30px; padding: 22px; width: 100%; max-width: 290px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), inset 0 0 22px rgba(231, 226, 206, 0.035); }
+        .ios-player-container { background: linear-gradient(135deg, rgba(24, 44, 96, 0.85), rgba(14, 28, 66, 0.92)); border: 1px solid rgba(231, 226, 206, 0.22); border-radius: 30px; padding: 22px; width: 100%; max-width: 290px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), inset 0 0 22px rgba(231, 226, 206, 0.035); }
         .player-album-art { width: 190px; height: 190px; background: rgba(255, 255, 255, 0.05); border-radius: 18px; overflow: hidden; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); border: 1px solid rgba(231, 226, 206, 0.18); }
         .player-album-art img { width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 18px; }
         .player-meta { text-align: center; margin-bottom: 10px; }
@@ -162,7 +169,7 @@
         .timeline-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #E7E2CE; box-shadow: 0 0 10px #E7E2CE; cursor: pointer; }
         .player-controls { display: flex; align-items: center; gap: 25px; margin-bottom: 15px; }
         .control-btn { background: none; border: none; cursor: pointer; color: #E7E2CE; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease, filter 0.2s ease; filter: drop-shadow(0 0 6px rgba(231, 226, 206, 0.35)); }
-        .control-btn:active { transform: scale(0.9) translateZ(0); filter: drop-shadow(0 0 12px rgba(231, 226, 206, 0.85)); }
+        .control-btn:active { transform: scale(0.9); filter: drop-shadow(0 0 12px rgba(231, 226, 206, 0.85)); }
         .control-btn svg { width: 22px; height: 22px; fill: currentColor; }
         .play-main-btn svg { width: 28px; height: 28px; }
         .playlist-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(231, 226, 206, 0.12); padding: 10px; border-radius: 16px; margin: 14px auto 0; width: 100%; max-width: 290px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
@@ -180,15 +187,15 @@
             0%, 100% { transform: scale(0.85); opacity: 0.4; }
             50% { transform: scale(1.25); opacity: 0.85; }
         }
-        .cosmic-star-trigger { background: radial-gradient(circle, rgba(231, 226, 206, 0.18) 0%, transparent 70%); border: 1px solid rgba(231, 226, 206, 0.35); border-radius: 50%; cursor: pointer; position: relative; width: 85px; height: 85px; display: flex; align-items: center; justify-content: center; z-index: 50; animation: starPulse 3s ease-in-out infinite; transform: translateZ(0); box-shadow: 0 0 22px rgba(231, 226, 206, 0.3); transition: transform 0.2s ease; }
+        .cosmic-star-trigger { background: radial-gradient(circle, rgba(231, 226, 206, 0.18) 0%, transparent 70%); border: 1px solid rgba(231, 226, 206, 0.35); border-radius: 50%; cursor: pointer; position: relative; width: 85px; height: 85px; display: flex; align-items: center; justify-content: center; z-index: 50; animation: starPulse 3s ease-in-out infinite; box-shadow: 0 0 22px rgba(231, 226, 206, 0.3); transition: transform 0.2s ease; }
         @keyframes starPulse {
-            0%, 100% { transform: scale(1) translateZ(0); filter: drop-shadow(0 0 12px rgba(231, 226, 206, 0.5)); }
-            50% { transform: scale(1.08) translateZ(0); filter: drop-shadow(0 0 28px rgba(231, 226, 206, 0.95)); }
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(231, 226, 206, 0.5)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 28px rgba(231, 226, 206, 0.95)); }
         }
         @keyframes starClickMotion {
-            0% { transform: scale(1) rotate(0deg) translateZ(0); }
-            50% { transform: scale(1.35) rotate(180deg) translateZ(0); }
-            100% { transform: scale(1) rotate(360deg) translateZ(0); }
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.35) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
         }
         .cosmic-star-trigger.animate-click { animation: starClickMotion 0.5s ease-in-out !important; }
         .cosmic-star-trigger svg { width: 48px; height: 48px; fill: #E7E2CE; transition: transform 0.3s ease; }
@@ -203,22 +210,25 @@
 
         .closing-quote { font-family: 'Cormorant Garamond', serif; font-size: 12pt; color: #E7E2CE; font-style: italic; line-height: 1.8; margin-bottom: 25px; text-shadow: 0 0 8px rgba(231, 226, 206, 0.35); }
         .btn-surprise { background: linear-gradient(135deg, rgba(231, 226, 206, 0.28), rgba(255, 255, 255, 0.07)); border: 1px solid rgba(231, 226, 206, 0.5); color: #E7E2CE; padding: 14px 30px; border-radius: 25px; font-family: 'Cinzel', serif; font-size: 9.5pt; letter-spacing: 2px; cursor: pointer; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(231, 226, 206, 0.12); transition: all 0.3s ease; text-shadow: 0 0 10px rgba(231, 226, 206, 0.45); position: relative; z-index: 50; }
-        .btn-surprise:hover { background: linear-gradient(135deg, rgba(231, 226, 206, 0.38), rgba(255, 255, 255, 0.14)); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 25px rgba(231, 226, 206, 0.45); border-color: rgba(231, 226, 206, 0.8); transform: translateY(-2px) translateZ(0); }
+        .btn-surprise:hover { background: linear-gradient(135deg, rgba(231, 226, 206, 0.38), rgba(255, 255, 255, 0.14)); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 25px rgba(231, 226, 206, 0.45); border-color: rgba(231, 226, 206, 0.8); transform: translateY(-2px); }
 
         /* ================= 10. MODALS, POPUPS & CONFETTI ================= */
-        .modal-overlay, .preview-overlay, .closing-box-overlay { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; background: rgba(12, 24, 58, 0.85); display: flex; align-items: center; justify-content: center; z-index: 50000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
-        .modal-overlay.active, .preview-overlay.active, .closing-box-overlay.active { opacity: 1; pointer-events: auto; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-        .custom-modal { background: rgba(20, 35, 75, 0.92); padding: 22px 18px 18px; border-radius: 25px; border: 1px solid rgba(231, 226, 206, 0.25); box-shadow: 0 25px 55px rgba(0, 0, 0, 0.65); max-width: 280px; width: 85%; text-align: center; transform: scale(0.9) translateZ(0); opacity: 0; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.25s ease; }
-        .modal-overlay.active .custom-modal { transform: scale(1) translateZ(0); opacity: 1; }
+        .modal-overlay, .preview-overlay, .closing-box-overlay { position: fixed; inset: 0; width: 100%; height: 100%; min-height: 100vh; height: 100vh; height: 100svh; height: 100dvh; background: rgba(12, 24, 58, 0.88); display: flex; align-items: center; justify-content: center; z-index: 50000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+        .modal-overlay.active, .preview-overlay.active, .closing-box-overlay.active { opacity: 1; pointer-events: auto; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        html.in-app-webview .modal-overlay.active,
+        html.in-app-webview .preview-overlay.active,
+        html.in-app-webview .closing-box-overlay.active { background: rgba(10, 20, 48, 0.94); backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .custom-modal { background: rgba(20, 35, 75, 0.95); padding: 22px 18px 18px; border-radius: 25px; border: 1px solid rgba(231, 226, 206, 0.25); box-shadow: 0 25px 55px rgba(0, 0, 0, 0.65); max-width: 280px; width: 85%; text-align: center; transform: scale(0.9); opacity: 0; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.25s ease; }
+        .modal-overlay.active .custom-modal { transform: scale(1); opacity: 1; }
         .modal-msg { font-family: 'Comfortaa', sans-serif; font-size: 10pt; color: #E7E2CE; line-height: 1.5; margin-bottom: 18px; text-shadow: 0 0 6px rgba(231, 226, 206, 0.35); }
         .modal-btn { background: rgba(231, 226, 206, 0.12); border: 1px solid rgba(231, 226, 206, 0.35); color: #F5F4F0; font-family: 'Cinzel', serif; font-size: 9pt; padding: 7px 22px; border-radius: 18px; cursor: pointer; transition: background 0.2s; }
-        .preview-card { background: rgba(20, 35, 75, 0.95); border: 1px solid rgba(231, 226, 206, 0.35); padding: 14px 14px 24px; border-radius: 14px; max-width: 290px; width: 85%; position: relative; box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75); }
-        .preview-img-wrap { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 8px; background: #000; }
+        .preview-card { background: rgba(20, 35, 75, 0.96); border: 1px solid rgba(231, 226, 206, 0.35); padding: 14px 14px 24px; border-radius: 14px; max-width: 290px; width: 85%; position: relative; box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75); }
+        .preview-img-wrap { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 8px; background: #0c183a; }
         .preview-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .popup-caption { font-style: italic; color: #E7E2CE; text-align: center; margin-top: 15px; }
-        .close-preview-btn { position: absolute; top: -16px; right: -16px; width: 32px; height: 32px; background: rgba(20, 35, 75, 0.95); border: 1px solid rgba(231, 226, 206, 0.45); color: #E7E2CE; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); transition: background 0.2s; }
+        .close-preview-btn { position: absolute; top: -16px; right: -16px; width: 32px; height: 32px; background: rgba(20, 35, 75, 0.98); border: 1px solid rgba(231, 226, 206, 0.45); color: #E7E2CE; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); transition: background 0.2s; }
         .modal-btn:active, .close-preview-btn:active { background: rgba(231, 226, 206, 0.35); }
-        .closing-card { background: rgba(20, 35, 75, 0.95); padding: 35px 20px; border-radius: 32px; border: 1px solid rgba(231, 226, 206, 0.4); max-width: 290px; width: 85%; text-align: center; box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(231, 226, 206, 0.06); }
+        .closing-card { background: rgba(20, 35, 75, 0.96); padding: 35px 20px; border-radius: 32px; border: 1px solid rgba(231, 226, 206, 0.4); max-width: 290px; width: 85%; text-align: center; box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(231, 226, 206, 0.06); }
         .closing-emoji { font-size: 38pt; margin-bottom: 12px; display: inline-block; filter: drop-shadow(0 0 12px rgba(231, 226, 206, 0.6)); }
         .closing-cake-img { width: 65px; height: 65px; object-fit: contain; }
         .closing-cake-fallback { display: none; }
@@ -226,7 +236,7 @@
         .closing-recipient { font-family: 'Comfortaa', sans-serif; font-size: 9.5pt; color: rgba(255, 255, 255, 0.75); margin-bottom: 25px; }
         .btn-close-box { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(231, 226, 206, 0.3); color: rgba(255, 255, 255, 0.9); font-family: 'Comfortaa', sans-serif; font-size: 9.5pt; padding: 10px 28px; border-radius: 18px; cursor: pointer; transition: background 0.2s; }
         .btn-close-box:active { background: rgba(231, 226, 206, 0.25); }
-        #confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40000; display: none; background: transparent !important; }
+        #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40000; display: none; background: transparent !important; }
     </style>
 </head>
 <body>
@@ -292,7 +302,7 @@
                     </div>
                     <div class="opening-sub-wrapper">
                         <p class="opening-sub" id="display-recipient-sub">Deandra Rajevan</p>
-                        <p class="opening-date">Juni 10</p>
+                        <p class="opening-date">Juni 10</p> 
                         <p class="opening-footer-tag">The Most Special Day</p>
                     </div>
                 </div>
@@ -465,12 +475,12 @@
                 { id: 't2', title: 'Count On Me', artist: 'Bruno Mars', cover: 'Bruno-Mars-Count-on-me.jpg', src: 'Bruno-Mars-Count-on-me.mp3' },
                 { id: 't3', title: 'Happiness', artist: 'Rex Orange County', cover: 'Rex-Orange-County-Happiness.jpg', src: 'Rex-Orange-County-Happiness.mp3' }
             ];
-            const assets = [
+            const preloadImageList = [
                 '1-loading-kaset.png', 'kado-tutup.png', 'kado-kotak.png',
                 'planet1.png', 'planet2.png', 'planet3.png', 'planet4.png', 'planet5.png',
                 'planet6.png', 'planet7.png', 'planet8.png', 'planet9.png', 'planet10.png',
                 'foto1.jpg', 'foto2.jpg', 'foto3.jpg',
-                ...tracks.flatMap(t => [t.cover, t.src])
+                ...tracks.map(t => t.cover)
             ];
             const wishes = [
                 'May your heart always be filled with joy and laughter',
@@ -488,9 +498,17 @@
             let giftListenersBound = false;
             let giftAlreadyOpened = false;
             let mainNavigationAdded = false;
+            let activeStarCount = 0;
 
             const $ = id => document.getElementById(id);
             const audio = $('bg-audio');
+
+            function getViewportSize() {
+                const docEl = document.documentElement;
+                const w = window.innerWidth || docEl?.clientWidth || screen.width || 360;
+                const h = window.innerHeight || docEl?.clientHeight || screen.height || 732;
+                return { width: Math.max(1, w), height: Math.max(1, h) };
+            }
 
             /* ================= 2. INITIALIZATION & FALLING STARS ================= */
             function applyDynamicNames() {
@@ -502,25 +520,38 @@
 
             function initFallingStars() {
                 setInterval(() => {
+                    if (document.hidden || activeStarCount >= 10) return;
+                    const { width } = getViewportSize();
                     const star = document.createElement('img');
                     const size = Math.random() * 8 + 14;
                     const duration = Math.random() * 1.5 + 4;
+                    let removed = false;
+
+                    const cleanup = () => {
+                        if (removed) return;
+                        removed = true;
+                        activeStarCount = Math.max(0, activeStarCount - 1);
+                        star.remove();
+                    };
+
+                    activeStarCount++;
                     star.src = starImages[Math.floor(Math.random() * starImages.length)];
                     star.className = 'falling-star';
-                    star.style.left = `${Math.random() * window.innerWidth}px`;
+                    star.style.left = `${Math.random() * width}px`;
                     star.style.width = `${size}px`;
                     star.style.height = `${size}px`;
                     star.style.animationDuration = `${duration}s`;
-                    star.onerror = () => star.remove();
+                    star.onerror = cleanup;
                     document.body.appendChild(star);
-                    setTimeout(() => star.remove(), duration * 1000);
-                }, 400);
+                    setTimeout(cleanup, duration * 1000 + 100);
+                }, 420);
             }
 
             /* ================= 3. ASSET PRELOADER ================= */
             function preloadAssets() {
                 const percentText = $('loading-percent');
                 const fillBar = $('loading-bar-fill');
+                const total = preloadImageList.length;
                 let loaded = 0;
                 let isCompleted = false;
 
@@ -534,36 +565,21 @@
                 const updateProgress = () => {
                     if (isCompleted) return;
                     loaded++;
-                    const percent = Math.min(Math.floor((loaded / assets.length) * 100), 100);
+                    const percent = Math.min(Math.floor((loaded / total) * 100), 100);
                     if (percentText) percentText.innerText = `${percent}%`;
                     if (fillBar) fillBar.style.width = `${percent}%`;
-                    if (loaded >= assets.length) setTimeout(finishLoading, 250);
+                    if (loaded >= total) setTimeout(finishLoading, 250);
                 };
 
+                // Fallback mutlak agar WebView lambat tidak pernah terjebak di loading
                 setTimeout(finishLoading, 3500);
 
-                assets.forEach(src => {
+                preloadImageList.forEach(src => {
                     try {
-                        if (/\.mp3(?:$|\?)/i.test(src)) {
-                            let doneFlag = false;
-                            const probe = document.createElement('audio');
-                            const done = () => {
-                                if (doneFlag) return;
-                                doneFlag = true;
-                                try { probe.removeAttribute('src'); probe.load(); } catch (e) {}
-                                updateProgress();
-                            };
-                            probe.preload = 'metadata';
-                            probe.onloadedmetadata = done;
-                            probe.onerror = done;
-                            setTimeout(done, 600);
-                            probe.src = src;
-                        } else {
-                            const img = new Image();
-                            img.onload = updateProgress;
-                            img.onerror = updateProgress;
-                            img.src = src;
-                        }
+                        const img = new Image();
+                        img.onload = updateProgress;
+                        img.onerror = updateProgress;
+                        img.src = src;
                     } catch (e) {
                         updateProgress();
                     }
@@ -580,14 +596,14 @@
                 if (key === 'X') {
                     if (enteredPin.length > 0) {
                         enteredPin = enteredPin.slice(0, -1);
-                        dots[enteredPin.length].classList.remove('active');
+                        dots[enteredPin.length]?.classList.remove('active');
                     }
                 } else if (key === '✓') {
                     if (enteredPin === CORRECT_PIN) {
                         stopAudioAndReset();
                         giftAlreadyOpened = false;
-                        $('screen-pin').classList.add('hidden');
-                        $('screen-gift').classList.remove('hidden');
+                        $('screen-pin')?.classList.add('hidden');
+                        $('screen-gift')?.classList.remove('hidden');
                         initGiftDrag();
                     } else {
                         showAlert('Kode PIN salah! Silakan coba lagi');
@@ -596,7 +612,7 @@
                     }
                 } else if (enteredPin.length < 6) {
                     enteredPin += key;
-                    dots[enteredPin.length - 1].classList.add('active');
+                    dots[enteredPin.length - 1]?.classList.add('active');
                 }
             }
 
@@ -607,10 +623,12 @@
 
                 const lid = $('giftLid');
                 const screenGift = $('screen-gift');
+                if (!lid || !screenGift) return;
+
                 let startY = 0;
                 let isDragging = false;
 
-                const getClientY = e => (e.touches ? e.touches[0].clientY : e.clientY);
+                const getClientY = e => (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
 
                 const onStart = e => {
                     if (giftAlreadyOpened) return;
@@ -658,7 +676,7 @@
                         if (!mainNavigationAdded) {
                             try {
                                 history.pushState({ astroluv: true, screen: 'main', modal: null }, '');
-                                mainNavigationAdded = true;
+                                if (history.state?.screen === 'main') mainNavigationAdded = true;
                             } catch (e) {}
                         }
 
@@ -671,6 +689,7 @@
                 lid.addEventListener('touchstart', onStart, { passive: true });
                 screenGift.addEventListener('touchmove', onMove, { passive: false });
                 screenGift.addEventListener('touchend', onEnd);
+                screenGift.addEventListener('touchcancel', onEnd);
                 lid.addEventListener('mousedown', onStart);
                 screenGift.addEventListener('mousemove', onMove);
                 screenGift.addEventListener('mouseup', onEnd);
@@ -729,6 +748,7 @@
             function revealPlanet(msg, el) {
                 replayAnimation(el, 'animate-glow');
                 const box = $('planet-text');
+                if (!box) return;
                 box.classList.remove('active');
                 setTimeout(() => {
                     box.innerText = msg;
@@ -739,6 +759,7 @@
             function triggerCosmicWish() {
                 replayAnimation($('cosmicStarBtn'), 'animate-click');
                 const jarMsg = $('jar-message');
+                if (!jarMsg) return;
                 jarMsg.classList.remove('active');
                 setTimeout(() => {
                     jarMsg.innerText = wishes[wishIndex];
@@ -757,7 +778,9 @@
             }
 
             function updatePlayState() {
-                $('play-icon').innerHTML = isPlaying
+                const icon = $('play-icon');
+                if (!icon) return;
+                icon.innerHTML = isPlaying
                     ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
                     : '<path d="M8 5v14l11-7z"/>';
             }
@@ -771,6 +794,7 @@
             }
 
             function safePlayAudio() {
+                if (!audio) return;
                 try {
                     const promise = audio.play();
                     if (promise && typeof promise.then === 'function') {
@@ -799,12 +823,16 @@
                 document.querySelectorAll('.track').forEach(t => t.classList.remove('active'));
                 $(track.id)?.classList.add('active');
 
-                $('current-title').innerText = track.title;
-                $('current-artist').innerText = track.artist;
+                const titleEl = $('current-title');
+                const artistEl = $('current-artist');
+                if (titleEl) titleEl.innerText = track.title;
+                if (artistEl) artistEl.innerText = track.artist;
 
                 const playerCover = $('player-cover');
-                playerCover.src = track.cover;
-                playerCover.style.display = 'block';
+                if (playerCover) {
+                    playerCover.src = track.cover;
+                    playerCover.style.display = 'block';
+                }
                 $('placeholder-svg')?.style.setProperty('display', 'none');
 
                 if (audio) {
@@ -838,14 +866,18 @@
             }
 
             /* ================= 8. MODALS, HISTORY & CONFETTI ENGINE ================= */
-            history.replaceState({ astroluv: true, screen: 'pin', modal: null }, '');
+            try {
+                history.replaceState({ astroluv: true, screen: 'pin', modal: null }, '');
+            } catch (e) {}
 
             function openOverlay(overlayId, modalName, screenName) {
                 const overlay = $(overlayId);
                 if (!overlay || overlay.classList.contains('active')) return;
                 overlay.classList.add('active');
                 if (!(history.state?.astroluv && history.state.modal === modalName)) {
-                    history.pushState({ astroluv: true, screen: screenName, modal: modalName }, '');
+                    try {
+                        history.pushState({ astroluv: true, screen: screenName, modal: modalName }, '');
+                    } catch (e) {}
                 }
             }
 
@@ -853,14 +885,19 @@
                 const overlay = $(overlayId);
                 if (!overlay || !overlay.classList.contains('active')) return;
                 if (!fromPopState && history.state?.astroluv && history.state.modal === modalName) {
-                    history.back();
-                    return;
+                    try {
+                        history.back();
+                        // Fallback jika WebView memblokir/menunda event popstate
+                        setTimeout(() => overlay.classList.remove('active'), 120);
+                        return;
+                    } catch (e) {}
                 }
                 overlay.classList.remove('active');
             }
 
             function showAlert(text) {
-                $('modal-text').innerText = text;
+                const modalText = $('modal-text');
+                if (modalText) modalText.innerText = text;
                 const currentScreen = history.state?.screen || 'pin';
                 openOverlay('custom-alert', 'alert', currentScreen);
             }
@@ -870,8 +907,10 @@
             }
 
             function openPhotoPreview(src, cap) {
-                $('popup-img').src = src;
-                $('popup-caption').innerText = cap;
+                const img = $('popup-img');
+                const caption = $('popup-caption');
+                if (img) img.src = src;
+                if (caption) caption.innerText = cap;
                 openOverlay('gallery-preview', 'preview', 'main');
             }
 
@@ -890,14 +929,17 @@
 
             function returnToPinScreen() {
                 stopAudioAndReset();
+                hideConfettiCanvas();
                 ['custom-alert', 'gallery-preview', 'closing-box'].forEach(id => $(id)?.classList.remove('active'));
-                $('screen-main').classList.add('hidden');
-                $('screen-gift').classList.add('hidden');
-                $('screen-pin').classList.remove('hidden');
+                $('screen-main')?.classList.add('hidden');
+                $('screen-gift')?.classList.add('hidden');
+                $('screen-pin')?.classList.remove('hidden');
 
                 const wrapper = $('app-wrapper');
-                wrapper.classList.remove('allow-scroll');
-                wrapper.scrollTop = 0;
+                if (wrapper) {
+                    wrapper.classList.remove('allow-scroll');
+                    wrapper.scrollTop = 0;
+                }
 
                 giftAlreadyOpened = false;
                 mainNavigationAdded = false;
@@ -932,16 +974,18 @@
                 ? window.requestAnimationFrame.bind(window)
                 : cb => setTimeout(() => cb(Date.now()), 16);
 
-            let canvasWidth = 0;
-            let canvasHeight = 0;
+            let canvasWidth = 360;
+            let canvasHeight = 732;
             let canvasDpr = 1;
             let confP = [];
             let animId = 0;
             let lastConfettiFrame = 0;
+            let burstStartedAt = 0;
 
             function resizeConfettiCanvas() {
-                canvasWidth = window.innerWidth;
-                canvasHeight = window.innerHeight;
+                const size = getViewportSize();
+                canvasWidth = size.width;
+                canvasHeight = size.height;
                 canvasDpr = Math.min(window.devicePixelRatio || 1, 1.5);
                 if (!canvas || !ctx) return;
                 canvas.width = Math.max(1, Math.round(canvasWidth * canvasDpr));
@@ -960,6 +1004,9 @@
             }
 
             function hideConfettiCanvas() {
+                confP.length = 0;
+                animId = 0;
+                lastConfettiFrame = 0;
                 if (!canvas) return;
                 clearConfettiCanvas();
                 canvas.style.display = 'none';
@@ -967,6 +1014,8 @@
 
             if (ctx) resizeConfettiCanvas();
             window.addEventListener('resize', resizeConfettiCanvas, { passive: true });
+            window.addEventListener('pagehide', hideConfettiCanvas);
+            window.addEventListener('pageshow', hideConfettiCanvas);
 
             class Confetti {
                 constructor() {
@@ -1014,6 +1063,7 @@
                 if (!ctx || !canvas) return;
                 resizeConfettiCanvas();
                 canvas.style.display = 'block';
+                burstStartedAt = Date.now();
 
                 const count = Math.max(0, 56 - confP.length);
                 for (let i = 0; i < count; i++) confP.push(new Confetti());
@@ -1026,8 +1076,7 @@
 
             function animateConfetti(timestamp) {
                 animId = 0;
-                if (!confP.length) {
-                    lastConfettiFrame = 0;
+                if (!confP.length || Date.now() - burstStartedAt > 3500) {
                     hideConfettiCanvas();
                     return;
                 }
@@ -1050,7 +1099,6 @@
                 if (confP.length) {
                     animId = requestFrame(animateConfetti);
                 } else {
-                    lastConfettiFrame = 0;
                     hideConfettiCanvas();
                 }
             }
